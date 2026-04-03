@@ -1,0 +1,10 @@
+yfinance
+mplfinance
+pandas
+numpy
+ta
+requests
+beautifulsoup4
+jinja2
+python-dotenv
+weasyprint

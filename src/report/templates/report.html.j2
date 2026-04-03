@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACE Equity Research Note - {{ ticker }}.TW</title>
+<style>
+  :root {
+    --navy: #1a2332;
+    --gold: #c4a35a;
+    --dark-bg: #0f1923;
+    --card-bg: #1a2332;
+    --text: #e0e0e0;
+    --text-muted: #8a9bb5;
+    --green: #26a69a;
+    --red: #ef5350;
+    --border: #2a3a4a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: var(--dark-bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+    font-size: 0.85em;
+    color: var(--text-muted);
+  }
+  .rating-badge {
+    display: inline-block;
+    padding: 4px 16px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 0.9em;
+  }
+  .rating-neutral { background: #3d5a80; color: #fff; }
+  .rating-bullish { background: var(--red); color: #fff; }
+  .rating-bearish { background: var(--green); color: #fff; }
+  .hero {
+    background: var(--card-bg);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .hero-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .ticker-name { font-size: 1.8em; font-weight: bold; }
+  .ticker-name span { color: var(--gold); margin-left: 8px; font-size: 0.7em; }
+  .hero-summary { color: var(--text-muted); margin-top: 8px; font-size: 0.95em; }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .metric { text-align: center; }
+  .metric-label { font-size: 0.75em; color: var(--text-muted); }
+  .metric-value { font-size: 1.4em; font-weight: bold; margin-top: 4px; }
+  .metric-sub { font-size: 0.7em; color: var(--text-muted); }
+  .section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: 0.7em;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+  .section h2 {
+    font-size: 1.3em;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .chart-container { text-align: center; margin: 16px 0; }
+  .chart-container img { max-width: 100%; border-radius: 4px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+  }
+  .card h4 {
+    color: var(--gold);
+    font-size: 0.85em;
+    margin-bottom: 8px;
+  }
+  .card p { font-size: 0.9em; color: var(--text-muted); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85em;
+    margin-top: 12px;
+  }
+  th {
+    background: rgba(196,163,90,0.1);
+    color: var(--gold);
+    text-align: left;
+    padding: 8px 12px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .positive { color: var(--red); }
+  .negative { color: var(--green); }
+  .indicator-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .indicator-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 4px;
+  }
+  .indicator-label { color: var(--text-muted); font-size: 0.85em; }
+  .indicator-value { font-weight: bold; font-size: 0.9em; }
+  .scenario-card { padding: 16px; }
+  .scenario-card h4 { margin-bottom: 6px; }
+  .scenario-bullish { border-left: 3px solid var(--red); }
+  .scenario-base { border-left: 3px solid var(--gold); }
+  .scenario-bear { border-left: 3px solid var(--green); }
+  .fundamental-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  .news-item {
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .news-source { font-size: 0.75em; color: var(--gold); }
+  .news-title { font-size: 0.9em; margin-top: 2px; }
+  .news-date { font-size: 0.7em; color: var(--text-muted); }
+  @media print {
+    body { background: #fff; color: #333; }
+    .section { border-color: #ddd; background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>ACE EQUITY RESEARCH NOTE<br>報告日期 {{ report_date }} | 自動產生之個股研究完整報告</div>
+  <div class="rating-badge rating-neutral">{{ rating }}</div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-top">
+    <div>
+      <div class="ticker-name">{{ company_name }} <span>{{ ticker }}.TW</span></div>
+      <div class="hero-summary">{{ hero_summary }}</div>
+      <div style="margin-top:12px; padding:10px; background:rgba(196,163,90,0.08); border-radius:4px; font-size:0.85em;">
+        <strong>投資摘要</strong><br>{{ investment_summary }}
+      </div>
+    </div>
+    <div>
+      <div style="text-align:center;">
+        <div class="section-title">投資評等</div>
+        <div style="font-size:1.6em; font-weight:bold; color:var(--gold);">{{ rating }}</div>
+        <div style="font-size:0.8em; color:var(--text-muted); margin-top:4px;">{{ rating_reason }}</div>
+      </div>
+      <div style="margin-top:16px; text-align:center;">
+        <div class="section-title">風險等級</div>
+        <div style="font-size:1.2em; font-weight:bold;">{{ risk_level }}</div>
+      </div>
+    </div>
+    <div>
+      <div style="text-align:center;">
+        <div class="section-title">趨勢判斷</div>
+        <div style="font-size:1.1em; font-weight:bold;">{{ trend_summary }}</div>
+      </div>
+      <div style="margin-top:16px; text-align:center;">
+        <div class="section-title">量能狀態</div>
+        <div style="font-size:1.1em; font-weight:bold;">{{ volume_status }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">最新股價</div>
+      <div class="metric-value">{{ latest_price }} <small>TWD</small></div>
+      <div class="metric-sub">單日變動 {{ daily_change }}%</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">近 20 日報酬</div>
+      <div class="metric-value {% if change_20d and change_20d > 0 %}positive{% elif change_20d and change_20d < 0 %}negative{% endif %}">{{ change_20d }}%</div>
+      <div class="metric-sub">反映近月的短期動能變化</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">市值 / PBR</div>
+      <div class="metric-value">{{ market_cap_display }} / {{ pb_ratio }}</div>
+      <div class="metric-sub">Trailing / Forward P/E {{ pe_ratio }}</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">52 週區間</div>
+      <div class="metric-value">{{ week52_low }} - {{ week52_high }}</div>
+      <div class="metric-sub">殖利率 {{ dividend_yield }}%</div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICE ACTION -->
+<div class="section">
+  <div class="section-title">PRICE ACTION</div>
+  <h2>價格走勢與均線結構</h2>
+  <div style="font-size:0.8em; color:var(--text-muted); margin-bottom:12px;">
+    均線配置 5 / 10 / 20 / 60MA | 趨勢結構位置判斷 {{ ma_structure }}
+  </div>
+  <div class="chart-container">
+    {% if chart_path %}
+    <img src="{{ chart_path }}" alt="K-line chart">
+    {% else %}
+    <div style="padding:40px; color:var(--text-muted);">圖表生成中...</div>
+    {% endif %}
+  </div>
+  <div style="font-size:0.85em; color:var(--text-muted); margin-top:8px;">
+    短線支撐價位 {{ support }}，前波壓力約 {{ resistance }}。{{ price_action_note }}
+  </div>
+</div>
+
+<!-- TRADING DECISION -->
+<div class="section">
+  <div class="section-title">TRADING DECISION</div>
+  <h2>交易決策</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h4>交易結論</h4>
+      <p>{{ trading_conclusion }}</p>
+    </div>
+    <div class="card">
+      <h4>進展條件</h4>
+      <p>{{ progress_condition }}</p>
+    </div>
+    <div class="card">
+      <h4>失效條件</h4>
+      <p>{{ failure_condition }}</p>
+    </div>
+  </div>
+</div>
+
+<!-- SCENARIO MAP -->
+<div class="section">
+  <div class="section-title">SCENARIO MAP</div>
+  <h2>情境推演</h2>
+  <div class="grid-3">
+    <div class="card scenario-card scenario-bullish">
+      <h4>樂多情境</h4>
+      <p>{{ scenario_bull }}</p>
+    </div>
+    <div class="card scenario-card scenario-base">
+      <h4>基本情境</h4>
+      <p>{{ scenario_base }}</p>
+    </div>
+    <div class="card scenario-card scenario-bear">
+      <h4>保守情境</h4>
+      <p>{{ scenario_bear }}</p>
+    </div>
+  </div>
+</div>
+
+<!-- TECHNICAL DASHBOARD -->
+<div class="section">
+  <div class="section-title">TECHNICAL DASHBOARD</div>
+  <h2>技術指標</h2>
+  <div class="grid-2">
+    <div>
+      <h4 style="color:var(--gold); font-size:0.85em; margin-bottom:12px;">均線與交叉解讀</h4>
+      <p style="font-size:0.9em; color:var(--text-muted);">{{ ma_interpretation }}</p>
+      <h4 style="color:var(--gold); font-size:0.85em; margin-top:16px; margin-bottom:8px;">趨勢強度</h4>
+      <p style="font-size:0.9em; color:var(--text-muted);">{{ trend_strength }}</p>
+    </div>
+    <div>
+      <div class="indicator-grid">
+        <div class="indicator-item">
+          <span class="indicator-label">MACD</span>
+          <span class="indicator-value">{{ macd_value }}</span>
+        </div>
+        <div class="indicator-item">
+          <span class="indicator-label">MACD 訊號</span>
+          <span class="indicator-value">{{ macd_signal }}</span>
+        </div>
+        <div class="indicator-item">
+          <span class="indicator-label">RSI (14)</span>
+          <span class="indicator-value">{{ rsi_value }}</span>
+        </div>
+        <div class="indicator-item">
+          <span class="indicator-label">RSI 區間</span>
+          <span class="indicator-value">{{ rsi_zone }}</span>
+        </div>
+        <div class="indicator-item">
+          <span class="indicator-label">K 值</span>
+          <span class="indicator-value">{{ k_value }}</span>
+        </div>
+        <div class="indicator-item">
+          <span class="indicator-label">D 值</span>
+          <span class="indicator-value">{{ d_value }}</span>
+        </div>
+        <div class="indicator-item">
+          <span class="indicator-label">KD 交叉</span>
+          <span class="indicator-value">{{ kd_crossover }}</span>
+        </div>
+        <div class="indicator-item">
+          <span class="indicator-label">成交量比</span>
+          <span class="indicator-value">{{ volume_ratio }}</span>
+        </div>
+      </div>
+      <h4 style="color:var(--gold); font-size:0.85em; margin-top:16px; margin-bottom:8px;">操作建議</h4>
+      <p style="font-size:0.9em; color:var(--text-muted);">{{ operation_suggestion }}</p>
+    </div>
+  </div>
+</div>
+
+<!-- PATTERNS -->
+<div class="section">
+  <div class="section-title">PATTERNS</div>
+  <h2>型態分析</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h4>主型態</h4>
+      <p>{{ main_pattern }}</p>
+    </div>
+    <div class="card">
+      <h4>次型態</h4>
+      <p>{{ secondary_pattern }}</p>
+    </div>
+    <div class="card">
+      <h4>量能型態</h4>
+      <p>{{ volume_pattern }}</p>
+    </div>
+  </div>
+</div>
+
+<!-- FUNDAMENTALS -->
+<div class="section">
+  <div class="section-title">FUNDAMENTALS / CHIPS / CATALYSTS</div>
+  <h2>基本面與籌碼研究板塊</h2>
+  <p style="font-size:0.85em; color:var(--text-muted); margin-bottom:16px;">
+    {{ company_name }} 屬於 {{ sector }} / {{ industry }}。{{ fundamental_summary }}
+  </p>
+
+  <div class="fundamental-grid">
+    <div class="card">
+      <h4>產業</h4>
+      <div style="font-size:1.1em;">{{ sector }}</div>
+      <div style="font-size:0.85em; color:var(--text-muted);">{{ industry }}</div>
+    </div>
+    <div class="card">
+      <h4>目標價位</h4>
+      <div style="font-size:1.1em;">{{ target_price }}</div>
+    </div>
+    <div class="card">
+      <h4>殖利率</h4>
+      <div style="font-size:1.1em;">{{ dividend_yield }}%</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:16px;">
+    <!-- Revenue -->
+    <div>
+      <h4 style="color:var(--gold); font-size:0.85em; margin-bottom:8px;">月營收</h4>
+      {% if revenue_data %}
+      <table>
+        <tr><th>月份</th><th>營收</th><th>月增</th><th>年增</th></tr>
+        {% for r in revenue_data %}
+        <tr>
+          <td>{{ r.date }}</td>
+          <td>{{ r.revenue }}</td>
+          <td>{{ r.mom }}</td>
+          <td>{{ r.yoy }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% else %}
+      <p style="color:var(--text-muted);">營收資料載入中...</p>
+      {% endif %}
+
+      <h4 style="color:var(--gold); font-size:0.85em; margin-top:16px; margin-bottom:8px;">財務比率</h4>
+      <div class="indicator-grid">
+        <div class="indicator-item">
+          <span class="indicator-label">本益比 P/E</span>
+          <span class="indicator-value">{{ pe_ratio }}</span>
+        </div>
+        <div class="indicator-item">
+          <span class="indicator-label">股價淨值比 PBR</span>
+          <span class="indicator-value">{{ pb_ratio }}</span>
+        </div>
+        <div class="indicator-item">
+          <span class="indicator-label">ROE</span>
+          <span class="indicator-value">{{ roe }}</span>
+        </div>
+        <div class="indicator-item">
+          <span class="indicator-label">近四季 EPS</span>
+          <span class="indicator-value">{{ ttm_eps }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chips -->
+    <div>
+      <h4 style="color:var(--gold); font-size:0.85em; margin-bottom:8px;">籌碼面</h4>
+      {% if institutional_data %}
+      <table>
+        <tr><th>法人</th><th>買超</th><th>賣超</th><th>淨買賣</th></tr>
+        {% for inv in institutional_data %}
+        <tr>
+          <td>{{ inv.name }}</td>
+          <td>{{ inv.buy }}</td>
+          <td>{{ inv.sell }}</td>
+          <td class="{% if inv.net > 0 %}positive{% elif inv.net < 0 %}negative{% endif %}">{{ inv.net }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% else %}
+      <p style="color:var(--text-muted);">籌碼資料載入中...</p>
+      {% endif %}
+
+      {% if large_holder_pct %}
+      <div style="margin-top:12px;">
+        <div class="indicator-item">
+          <span class="indicator-label">大戶持股比</span>
+          <span class="indicator-value">{{ large_holder_pct }}%</span>
+        </div>
+      </div>
+      {% endif %}
+
+      <h4 style="color:var(--gold); font-size:0.85em; margin-top:16px; margin-bottom:8px;">公司簡介</h4>
+      <p style="font-size:0.8em; color:var(--text-muted);">{{ company_description }}</p>
+    </div>
+  </div>
+
+  <!-- News -->
+  {% if news_items %}
+  <h4 style="color:var(--gold); font-size:0.85em; margin-top:20px; margin-bottom:8px;">近期新聞 / 催化劑</h4>
+  {% for news in news_items %}
+  <div class="news-item">
+    <div class="news-source">{{ news.source }}</div>
+    <div class="news-title">{{ news.title }}</div>
+    <div class="news-date">{{ news.date }}</div>
+  </div>
+  {% endfor %}
+  {% endif %}
+</div>
+
+<div style="text-align:center; padding:20px; font-size:0.75em; color:var(--text-muted);">
+  ACE Equity Research Note | Auto-generated by Stock Analysis Agent System | {{ report_date }}
+</div>
+
+</body>
+</html>
